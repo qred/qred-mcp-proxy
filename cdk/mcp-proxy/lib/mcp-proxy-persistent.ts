@@ -199,21 +199,20 @@ export class MCPProxyPersistentStack extends cdk.Stack {
         // Create new external load balancer with proper security configuration
         securityGroupExternalLb = getSecurityGroup(this, this.vpc, this.serviceName, 'external-lb-sg');
 
-        // Anthropic Claude outbound IP addresses
-        const anthropicIPs = [
-          '34.162.46.92/32',
-          '34.162.102.82/32',
-          '34.162.136.91/32',
-          '34.162.142.92/32',
-          '34.162.183.95/32'
+        // Anthropic Claude outbound IP ranges (the old 34.162.x.x /32 addresses are phased out from 19 January 2027).
+        // Source: https://platform.claude.com/docs/en/api/ip-addresses
+        // 153.61.208.0/20 covers both 153.61.208.0/21 (file downloads) and 153.61.216.0/21 (connectors, webhooks).
+        const anthropicCidrs: string[] = [
+          '160.79.104.0/21',
+          '153.61.208.0/20'
         ];
 
-        anthropicIPs.forEach((ip, index) => {
+        anthropicCidrs.forEach((cidr) => {
           allPorts.forEach((portNum) => {
             securityGroupExternalLb!.connections.allowFrom(
-              ec2.Peer.ipv4(ip),
+              ec2.Peer.ipv4(cidr),
               ec2.Port.tcp(portNum),
-              `Anthropic outbound IP ${index + 1} - Port ${portNum}`
+              `Anthropic outbound ${cidr} - Port ${portNum}`
             );
           });
         });
