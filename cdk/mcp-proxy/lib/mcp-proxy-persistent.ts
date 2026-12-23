@@ -198,10 +198,6 @@ export class MCPProxyPersistentStack extends cdk.Stack {
       } else {
         // Create new external load balancer with proper security configuration
         securityGroupExternalLb = getSecurityGroup(this, this.vpc, this.serviceName, 'external-lb-sg');
-
-        // Anthropic Claude outbound IP ranges (the old 34.162.x.x /32 addresses are phased out from 19 January 2027).
-        // Source: https://platform.claude.com/docs/en/api/ip-addresses
-        // 153.61.208.0/20 covers both 153.61.208.0/21 (file downloads) and 153.61.216.0/21 (connectors, webhooks).
         const anthropicCidrs: string[] = [
           '160.79.104.0/21',
           '153.61.208.0/20'
